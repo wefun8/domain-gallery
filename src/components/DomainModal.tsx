@@ -1,18 +1,31 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Mail, X } from "lucide-react";
-import type { DomainItem } from "../types/domain";
+import { getDomainDisplay, translateModalStatus } from "../lib/localization";
+import type { DomainItem, Locale } from "../types/domain";
 
 type DomainModalProps = {
   domain: DomainItem;
+  locale: Locale;
+  copy: {
+    close: string;
+    suggestedUses: string;
+    tags: string;
+    priceInquiry: string;
+    formDomain: string;
+    formName: string;
+    formEmail: string;
+    formOffer: string;
+    formMessage: string;
+    defaultMessage: (domain: string) => string;
+    mailSubject: (domain: string) => string;
+    mailGreeting: (domain: string) => string;
+    mailName: string;
+    mailEmail: string;
+    mailOffer: string;
+    mailMessage: string;
+    openEmail: string;
+  };
   onClose: () => void;
-};
-
-const statusLabels: Record<DomainItem["status"], string> = {
-  inquiry: "Available by inquiry",
-  fixed: "Fixed price",
-  reserved: "Reserved",
-  not_for_sale: "Not for sale",
-  negotiating: "Negotiating"
 };
 
 const currency = new Intl.NumberFormat("en-US", {
@@ -21,28 +34,36 @@ const currency = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0
 });
 
-export function DomainModal({ domain, onClose }: DomainModalProps) {
+export function DomainModal({ domain, locale, copy, onClose }: DomainModalProps) {
+  const display = getDomainDisplay(domain, locale);
   const [form, setForm] = useState({
     name: "",
     email: "",
     offer: "",
-    message: `I'm interested in ${domain.name}.`
+    message: copy.defaultMessage(domain.name)
   });
+
+  useEffect(() => {
+    setForm((current) => ({
+      ...current,
+      message: copy.defaultMessage(domain.name)
+    }));
+  }, [copy, domain.name]);
 
   const priceText =
     domain.priceType === "fixed" && domain.price
       ? currency.format(domain.price)
-      : "Contact for acquisition details";
+      : copy.priceInquiry;
 
-  const mailSubject = `Inquiry about ${domain.name}`;
+  const mailSubject = copy.mailSubject(domain.name);
   const mailBody = [
-    `Hi, I am interested in ${domain.name}.`,
+    copy.mailGreeting(domain.name),
     "",
-    `Name: ${form.name}`,
-    `Email: ${form.email}`,
-    `Offer or budget: ${form.offer}`,
+    `${copy.mailName}: ${form.name}`,
+    `${copy.mailEmail}: ${form.email}`,
+    `${copy.mailOffer}: ${form.offer}`,
     "",
-    `Message: ${form.message}`
+    `${copy.mailMessage}: ${form.message}`
   ].join("\r\n");
   const mailHref = `mailto:hello@example.com?${new URLSearchParams({
     subject: mailSubject,
@@ -60,34 +81,34 @@ export function DomainModal({ domain, onClose }: DomainModalProps) {
       >
         <button className="icon-button close-button" type="button" onClick={onClose}>
           <X aria-hidden="true" size={20} />
-          <span className="sr-only">Close domain detail</span>
+          <span className="sr-only">{copy.close}</span>
         </button>
 
         <div className="modal-copy">
-          <p className="eyebrow">{domain.category}</p>
+          <p className="eyebrow">{display.category}</p>
           <h2 id="domain-modal-title">{domain.name}</h2>
-          <p className="modal-tagline">{domain.tagline}</p>
+          <p className="modal-tagline">{display.tagline}</p>
 
           <div className="modal-meta">
-            <span>{statusLabels[domain.status]}</span>
+            <span>{translateModalStatus(domain.status, locale)}</span>
             <span>{priceText}</span>
           </div>
 
-          <p>{domain.story}</p>
+          <p>{display.story}</p>
 
           <div className="modal-section">
-            <h3>Suggested uses</h3>
+            <h3>{copy.suggestedUses}</h3>
             <div className="use-case-list">
-              {domain.useCases.map((useCase) => (
+              {display.useCases.map((useCase) => (
                 <span key={useCase}>{useCase}</span>
               ))}
             </div>
           </div>
 
           <div className="modal-section">
-            <h3>Tags</h3>
+            <h3>{copy.tags}</h3>
             <div className="tag-list">
-              {domain.tags.map((tag) => (
+              {display.tags.map((tag) => (
                 <span key={tag}>{tag}</span>
               ))}
             </div>
@@ -96,11 +117,11 @@ export function DomainModal({ domain, onClose }: DomainModalProps) {
 
         <form className="inquiry-form">
           <label>
-            <span>Domain</span>
+            <span>{copy.formDomain}</span>
             <input value={domain.name} readOnly />
           </label>
           <label>
-            <span>Name</span>
+            <span>{copy.formName}</span>
             <input
               name="name"
               autoComplete="name"
@@ -109,7 +130,7 @@ export function DomainModal({ domain, onClose }: DomainModalProps) {
             />
           </label>
           <label>
-            <span>Email</span>
+            <span>{copy.formEmail}</span>
             <input
               name="email"
               type="email"
@@ -119,7 +140,7 @@ export function DomainModal({ domain, onClose }: DomainModalProps) {
             />
           </label>
           <label>
-            <span>Offer or budget</span>
+            <span>{copy.formOffer}</span>
             <input
               name="offer"
               inputMode="text"
@@ -128,7 +149,7 @@ export function DomainModal({ domain, onClose }: DomainModalProps) {
             />
           </label>
           <label>
-            <span>Message</span>
+            <span>{copy.formMessage}</span>
             <textarea
               name="message"
               rows={4}
@@ -140,7 +161,7 @@ export function DomainModal({ domain, onClose }: DomainModalProps) {
           <div className="form-actions">
             <a className="primary-link" href={mailHref}>
               <Mail aria-hidden="true" size={17} />
-              Open Email
+              {copy.openEmail}
             </a>
           </div>
         </form>

@@ -25,10 +25,10 @@ export function filterDomains(domains: DomainItem[], filters: DomainFilters): Do
       domain.name,
       domain.extension,
       domain.category,
-      domain.tagline,
-      domain.story,
+      ...Object.values(domain.tagline),
+      ...Object.values(domain.story),
       ...domain.tags,
-      ...domain.useCases
+      ...domain.useCases.flatMap((useCase) => Object.values(useCase))
     ]
       .join(" ")
       .toLowerCase();

@@ -1,6 +1,8 @@
 export type DomainStatus = "inquiry" | "fixed" | "reserved" | "not_for_sale" | "negotiating";
 export type PriceType = "inquiry" | "fixed" | "hidden";
 export type SortMode = "recommended" | "shortest" | "extension" | "newest";
+export type Locale = "zh" | "en";
+export type LocalizedText = Record<Locale, string>;
 
 export type DomainItem = {
   name: string;
@@ -11,9 +13,9 @@ export type DomainItem = {
   priceType: PriceType;
   price: number | null;
   featured: boolean;
-  tagline: string;
-  story: string;
-  useCases: string[];
+  tagline: LocalizedText;
+  story: LocalizedText;
+  useCases: LocalizedText[];
 };
 
 export type DomainFilters = {

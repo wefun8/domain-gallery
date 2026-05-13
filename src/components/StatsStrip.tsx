@@ -3,14 +3,20 @@ type StatsStripProps = {
   featured: number;
   categories: number;
   extensions: number;
+  labels: {
+    domains: string;
+    featured: string;
+    categories: string;
+    extensions: string;
+  };
 };
 
-export function StatsStrip({ total, featured, categories, extensions }: StatsStripProps) {
+export function StatsStrip({ total, featured, categories, extensions, labels }: StatsStripProps) {
   const stats = [
-    { label: "Domains", value: total },
-    { label: "Featured", value: featured },
-    { label: "Categories", value: categories },
-    { label: "Extensions", value: extensions }
+    { label: labels.domains, value: total },
+    { label: labels.featured, value: featured },
+    { label: labels.categories, value: categories },
+    { label: labels.extensions, value: extensions }
   ];
 
   return (

@@ -1,5 +1,6 @@
 import { RotateCcw, Search, SlidersHorizontal, Star } from "lucide-react";
-import type { DomainFilters } from "../types/domain";
+import { translateCategory, translateStatus } from "../lib/localization";
+import type { DomainFilters, DomainStatus, Locale } from "../types/domain";
 
 type FilterOptions = {
   categories: string[];
@@ -10,54 +11,71 @@ type FilterOptions = {
 type FilterBarProps = {
   filters: DomainFilters;
   options: FilterOptions;
+  locale: Locale;
+  copy: {
+    aria: string;
+    searchSr: string;
+    searchPlaceholder: string;
+    category: string;
+    allCategories: string;
+    extension: string;
+    allExtensions: string;
+    status: string;
+    allStatus: string;
+    sort: string;
+    featured: string;
+    reset: string;
+    curated: string;
+  };
+  sortCopy: Record<DomainFilters["sort"], string>;
   onChange: (filters: Partial<DomainFilters>) => void;
   onReset: () => void;
 };
 
-const statusLabels: Record<string, string> = {
-  inquiry: "Inquiry",
-  fixed: "Fixed price",
-  reserved: "Reserved",
-  not_for_sale: "Not for sale",
-  negotiating: "Negotiating"
-};
-
-export function FilterBar({ filters, options, onChange, onReset }: FilterBarProps) {
+export function FilterBar({
+  filters,
+  options,
+  locale,
+  copy,
+  sortCopy,
+  onChange,
+  onReset
+}: FilterBarProps) {
   return (
-    <section className="filter-panel" id="categories" aria-label="Domain filters">
+    <section className="filter-panel" id="categories" aria-label={copy.aria}>
       <label className="search-field">
         <Search aria-hidden="true" size={18} />
-        <span className="sr-only">Search domains</span>
+        <span className="sr-only">{copy.searchSr}</span>
         <input
           value={filters.search}
           onChange={(event) => onChange({ search: event.target.value })}
-          placeholder="Search domain, tag, story..."
+          placeholder={copy.searchPlaceholder}
         />
       </label>
 
       <div className="filter-controls">
         <label>
-          <span>Category</span>
+          <span>{copy.category}</span>
           <select
             value={filters.category}
             onChange={(event) => onChange({ category: event.target.value })}
           >
-            <option value="all">All categories</option>
+            <option value="all">{copy.allCategories}</option>
             {options.categories.map((category) => (
               <option key={category} value={category}>
-                {category}
+                {translateCategory(category, locale)}
               </option>
             ))}
           </select>
         </label>
 
         <label>
-          <span>Extension</span>
+          <span>{copy.extension}</span>
           <select
             value={filters.extension}
             onChange={(event) => onChange({ extension: event.target.value })}
           >
-            <option value="all">All extensions</option>
+            <option value="all">{copy.allExtensions}</option>
             {options.extensions.map((extension) => (
               <option key={extension} value={extension}>
                 {extension}
@@ -67,30 +85,30 @@ export function FilterBar({ filters, options, onChange, onReset }: FilterBarProp
         </label>
 
         <label>
-          <span>Status</span>
+          <span>{copy.status}</span>
           <select
             value={filters.status}
             onChange={(event) => onChange({ status: event.target.value })}
           >
-            <option value="all">All status</option>
+            <option value="all">{copy.allStatus}</option>
             {options.statuses.map((status) => (
               <option key={status} value={status}>
-                {statusLabels[status] ?? status}
+                {translateStatus(status as DomainStatus, locale)}
               </option>
             ))}
           </select>
         </label>
 
         <label>
-          <span>Sort</span>
+          <span>{copy.sort}</span>
           <select
             value={filters.sort}
             onChange={(event) => onChange({ sort: event.target.value as DomainFilters["sort"] })}
           >
-            <option value="recommended">Recommended</option>
-            <option value="shortest">Shortest</option>
-            <option value="extension">Extension</option>
-            <option value="newest">Newest</option>
+            <option value="recommended">{sortCopy.recommended}</option>
+            <option value="shortest">{sortCopy.shortest}</option>
+            <option value="extension">{sortCopy.extension}</option>
+            <option value="newest">{sortCopy.newest}</option>
           </select>
         </label>
       </div>
@@ -103,15 +121,15 @@ export function FilterBar({ filters, options, onChange, onReset }: FilterBarProp
           aria-pressed={filters.featuredOnly}
         >
           <Star aria-hidden="true" size={17} />
-          Featured
+          {copy.featured}
         </button>
         <button className="ghost-button" type="button" onClick={onReset}>
           <RotateCcw aria-hidden="true" size={17} />
-          Reset
+          {copy.reset}
         </button>
         <span className="filter-chip" aria-hidden="true">
           <SlidersHorizontal size={16} />
-          Curated
+          {copy.curated}
         </span>
       </div>
     </section>

@@ -1,25 +1,28 @@
 import { ArrowRight, Eye, Send } from "lucide-react";
-import type { DomainItem } from "../types/domain";
+import { getDomainDisplay, translateStatus } from "../lib/localization";
+import type { DomainItem, Locale } from "../types/domain";
 
 type DomainCardProps = {
   domain: DomainItem;
+  locale: Locale;
+  copy: {
+    tagsAria: (domain: string) => string;
+    viewIdea: string;
+    inquire: string;
+  };
   onSelect: () => void;
 };
 
-const statusLabels: Record<DomainItem["status"], string> = {
-  inquiry: "Inquiry",
-  fixed: "Fixed price",
-  reserved: "Reserved",
-  not_for_sale: "Not for sale",
-  negotiating: "Negotiating"
-};
+export function DomainCard({ domain, locale, copy, onSelect }: DomainCardProps) {
+  const display = getDomainDisplay(domain, locale);
 
-export function DomainCard({ domain, onSelect }: DomainCardProps) {
   return (
     <article className={`domain-card tone-${toneForCategory(domain.category)}`}>
       <div className="card-topline">
-        <span className="category-pill">{domain.category}</span>
-        <span className={`status-pill status-${domain.status}`}>{statusLabels[domain.status]}</span>
+        <span className="category-pill">{display.category}</span>
+        <span className={`status-pill status-${domain.status}`}>
+          {translateStatus(domain.status, locale)}
+        </span>
       </div>
 
       <div className="domain-name-row">
@@ -27,10 +30,10 @@ export function DomainCard({ domain, onSelect }: DomainCardProps) {
         <span className="extension-badge">{domain.extension}</span>
       </div>
 
-      <p className="domain-tagline">{domain.tagline}</p>
+      <p className="domain-tagline">{display.tagline}</p>
 
-      <div className="tag-list" aria-label={`${domain.name} tags`}>
-        {domain.tags.slice(0, 4).map((tag) => (
+      <div className="tag-list" aria-label={copy.tagsAria(domain.name)}>
+        {display.tags.slice(0, 4).map((tag) => (
           <span key={tag}>{tag}</span>
         ))}
       </div>
@@ -38,11 +41,11 @@ export function DomainCard({ domain, onSelect }: DomainCardProps) {
       <div className="card-actions">
         <button type="button" className="secondary-button" onClick={onSelect}>
           <Eye aria-hidden="true" size={17} />
-          View Idea
+          {copy.viewIdea}
         </button>
         <button type="button" className="text-button" onClick={onSelect}>
           <Send aria-hidden="true" size={16} />
-          Inquire
+          {copy.inquire}
           <ArrowRight aria-hidden="true" size={15} />
         </button>
       </div>
