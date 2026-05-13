@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.tools/
+npm-*.tgz
+dev-server*.log
+screenshots/
+.edge-profile/
+.chrome-profile/
+edge-test.png
+chrome-test.png
+.env
+.env.*
